@@ -147,7 +147,7 @@ def render(pg):
     d=fitz.open(D+'/_t.pdf'); return d,{k:v['page']+1 for k,v in d.resolve_names().items()}
 # caixas curtas nao se partem entre paginas
 def curta(x):
-    j=next((k for k in range(x+1,len(H)) if H[k]=='</div>'),x); return len(re.sub('<[^>]+>','',''.join(H[x:j])))<1000
+    j=next((k for k in range(x+1,len(H)) if H[k]=='</div>'),x); return len(re.sub('<[^>]+>','',''.join(H[x:j])))<650
 for x,h_ in enumerate(H):
     if h_.startswith('<div class="bx ') and curta(x): H[x]=h_.replace('class="bx ','class="bx cu ',1)
 json.dump(dict(meta=M['meta'],mat=M['mat'],titulo=M['titulo'],qs=TQ,fc=FC),open(f"{D}/dados_{M['meta']}.json",'w'),ensure_ascii=False)
@@ -190,5 +190,5 @@ for n,p in enumerate(d):
         p.add_widget(w)
 d.set_metadata({'title':f"PMGO · Semana {M['sem']} · Meta {M['meta']} · {M['titulo']}",'author':'Professor Vanildo · Mentoria Mentes Superiores'})
 d.subset_fonts(); d.save(out,garbage=4,deflate=True,deflate_fonts=True,use_objstms=1)
-import leitor; leitor.gera(out[:-4]+'.html',M,CAPA,H,toc,fx,D)
+import leitor; leitor.grava(D,M,CAPA,H,toc,fx)
 print(out,len(d),'pgs',nq,'botoes',round(os.path.getsize(out)/1e6,2),'MB')

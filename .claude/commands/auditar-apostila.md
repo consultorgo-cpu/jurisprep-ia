@@ -268,9 +268,11 @@ Meta: o aluno reconhece a armadilha antes de ler as alternativas. O modo COMPLET
 
 Em `ferramentas/apostila/`:
 
-1. `python3 motor.py conteudo.txt saida.pdf` gera o PDF **e** o HTML completo (`saida.html`, um arquivo só, funciona sem internet).
+1. `python3 motor.py conteudo.txt saida.pdf` gera **um PDF por meta**, com lei seca, doutrina, jurisprudência e questões dentro dele, e grava `leitor_NN.json`.
+   No final, `python3 leitor.py semana.html leitor_01.json leitor_02.json ... --treino treino.html` junta todas as metas em **um HTML só**. Confira com `node testar_leitor.js semana.html pasta`.
 2. `python3 testar.py saida.pdf base.txt` reprova se houver código escondido (`@@...@@`), tag crua, falta de marcadores laterais ou questão sem exatamente uma resposta certa.
 3. `python3 aliviar.py saida.pdf final.pdf` reduz o arquivo.
 4. Para volume pronto que não veio do motor: `python3 limpar_codigos.py entrada.pdf saida.pdf`. Códigos do tipo `@@GB:...@@` entregam o gabarito na busca e na cópia.
 5. Cores suaves: destaque completo só na lei literal; no texto corrido, apenas artigo e prazo.
 6. Confira o sumário impresso contra a página real de cada capítulo.
+7. Lei estadual parecida com a federal: compare artigo por artigo. Goiás (Lei nº 13.800/2001) difere da União nos arts. 13, 14, 15, 50, 54 e 66.
