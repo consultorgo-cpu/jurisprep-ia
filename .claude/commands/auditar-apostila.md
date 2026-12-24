@@ -1,13 +1,13 @@
 ---
 description: Audita, atualiza até a data de hoje e reconstrói apostilas de concurso (PMGO Soldado/CFO, Delegado, tribunais) em nível master
-argument-hint: "[arquivo ou meta] | concurso=... | cargo=... | modo=AUDITAR|ATUALIZAR|RECONSTRUIR|QUESTOES|COMPLETO"
+argument-hint: "[arquivo ou meta] | concurso=... | cargo=... | modo=AUDITAR|ATUALIZAR|RECONSTRUIR|QUESTOES|COMPLETO|EXCELENCIA"
 ---
 
 # COMANDO DE AUDITORIA MASTER
 
 Pedido: $ARGUMENTS
 
-Se os campos vierem vazios, use: concurso = o do material; cargo = todos os do material; modo = COMPLETO.
+Se os campos vierem vazios, use: concurso = o do material; cargo = todos os do material; modo = EXCELENCIA.
 Trabalhe uma meta por vez. Só faça lote se o aluno pedir.
 
 ## 1. Regras que nunca cedem
@@ -232,3 +232,34 @@ Responda SIM ou NÃO, com prova. Um NÃO nos itens 1 a 6 impede chamar o materia
 Modos: **AUDITAR** = fases 0 a 8, sem reescrever. **ATUALIZAR** = fases 0 a 3 com as correções aplicadas. **QUESTOES** = fases 0 a 3, 5 e 6. **RECONSTRUIR** = parte de uma auditoria já feita, repete a fase 2 e segue. **COMPLETO** = tudo.
 
 Linguagem com o aluno: frases curtas, etapas numeradas, sem infantilizar e sem perder rigor.
+
+## 15. Modo EXCELENCIA (padrão)
+
+Meta: o aluno reconhece a armadilha antes de ler as alternativas. O modo COMPLETO entrega material correto. Este entrega material **treinável**.
+
+**15.1 Reescrever e fundir.** Leia a base inteira. Reescreva no padrão dos volumes de Delegado. Nada de página antiga colada, nem "base primeiro, novidade depois". Um PDF por meta. Nenhum conteúdo da base pode sumir.
+
+**15.2 Fases da prova.** Treine só as fases do edital. PMGO Soldado e Cadete: objetiva, redação e discursiva. **Sem prova oral.**
+
+**15.3 Cada subtema tem, nesta ordem:** imagem do dia a dia → lei literal → tabela pedaço da lei × troca da banca → exemplo e contraexemplo → julgado com status → caso resolvido → parágrafo pronto de discursiva.
+
+**15.4 Capítulo "Fechar a questão de primeira", obrigatório:**
+1. mapa-mãe em seis caixas, para redesenhar de memória;
+2. matriz dos verbos: quem pode e quem não pode;
+3. o mesmo artigo em três bancas;
+4. as dez trocas prováveis e a tabela de gatilhos;
+5. 40 frases C/E em 8 minutos, com respostas em outra página;
+6. simulado misturado de 24 questões: 9 AOCP, 8 Cebraspe e 7 FGV.
+
+**15.5 Cada questão responde:** por que a certa é certa; por que cada errada é errada; o pega; a palavra decisiva; como não errar mais; e se o caso mudar. Inclua casos em que **não há erro** e verdades absolutas, para o aluno não chutar por padrão.
+
+**15.6 Flashcards, no mínimo 40:** lei, jurisprudência, erro da banca, caso-relâmpago, complete e diferencie.
+
+**15.7 Ferramentas:**
+- `python3 ferramentas/apostila/motor.py conteudo.txt saida.pdf`
+- `python3 ferramentas/apostila/testar.py saida.pdf base.txt`
+- `python3 ferramentas/apostila/treino.py treino.html dados_*.json` gera o treino para celular.
+
+**15.8 Segunda leitura.** Depois de pronto, releia como banca: ache duas respostas defensáveis, comentário que contradiz a aula, número sem marco inicial e tema divergente contado como pacífico. Corrija e gere de novo.
+
+**15.9 Proibido** anunciar "perfeito" ou "melhor do mercado". Diga o que foi testado e o que ficou sem conferir.

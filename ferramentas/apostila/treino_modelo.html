@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Treino PMGO · Semana 03</title>
+<meta name="claude:search" content="Treino interativo de questões e flashcards para concurso da Polícia Militar de Goiás, Semana 03. O aluno responde questões comentadas, faz simulado com relógio, refaz os erros e revisa cartões espaçados. Quiz de estudo, banco de questões, deck de memorização.">
+<style>
+:root{color-scheme:light;--n:#12295a;--r:#c8102e;--y:#f4b400;--bg:#fffdf6;--t:#1b2337;--c:#fff;--l:#cfd8e6;--ok:#1f6b41;--okb:#e6f5ec;--erb:#fdecec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:18px/1.6 Verdana,Carlito,Arial,sans-serif}
+header{background:var(--n);color:#fff;border-bottom:4px solid var(--r);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}header b{font-size:16px}header button{width:auto;margin:0;padding:8px 14px;background:transparent;color:#fff;border:1px solid #fff}
+main{max-width:720px;margin:0 auto;padding:18px 16px 60px}h1{font-size:23px;line-height:1.3;color:var(--n);margin:6px 0 10px}h2{font-size:18px;color:var(--r);margin:22px 0 6px}
+button,select{font:inherit;width:100%;min-height:48px;border-radius:10px;border:2px solid var(--l);background:var(--c);color:var(--t);padding:10px 14px;margin:6px 0;text-align:left;cursor:pointer}button:focus-visible,select:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.go{background:var(--r);border-color:var(--r);color:#fff;font-weight:700;text-align:center}.sec{text-align:center;border-color:var(--n);color:var(--n);font-weight:700}
+.card{background:var(--c);border:1px solid var(--l);border-left:6px solid var(--n);border-radius:10px;padding:14px 16px;margin:12px 0}.card p{margin:6px 0}.mini{font-size:14px;color:#56617a}
+.ok{background:var(--okb);border-color:var(--ok)}.er{background:var(--erb);border-color:var(--r)}.bar{height:8px;background:var(--l);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--y)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.big{font-size:22px;font-weight:700;color:var(--n)}label{font-size:15px;font-weight:700;color:var(--n)}table{width:100%;border-collapse:collapse;font-size:16px}td,th{text-align:left;padding:7px 4px;border-bottom:1px solid var(--l)}
+</style></head><body><header><b>Treino PMGO · Semana 03</b><button id="home">Início</button></header><main id="m" aria-live="polite"></main>
+<script>/*DADOS*/
+const $=s=>document.querySelector(s),M=$('#m'),DIA=864e5,INT=[0,1,3,7,15,30];
+let mem={};const load=()=>{try{mem=JSON.parse(localStorage.getItem('pmgo_s03')||'{}')}catch(e){}mem.q=mem.q||{};mem.f=mem.f||{}},save=()=>{try{localStorage.setItem('pmgo_s03',JSON.stringify(mem))}catch(e){}};load();
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const metas=[...new Map(QS.map(q=>[q.m,q.mt])).entries()];let tick;
+const pend=()=>QS.filter(q=>mem.q[q.id]&&!mem.q[q.id].ok),venc=m=>FC.filter(c=>(!m||c.m==m)&&(!mem.f[c.id]||mem.f[c.id].d<=Date.now()));
+function inicio(){clearInterval(tick);const v=Object.values(mem.q),ac=v.filter(x=>x.ok).length;
+M.innerHTML=`<h1>O que vamos treinar agora?</h1><div class="card"><p><b>Seu placar:</b> ${v.length?`${ac} de ${v.length} questões = ${Math.round(100*ac/v.length)}%`:'ainda sem respostas'}</p><p class="mini">Conta a última resposta de cada questão. ${QS.length} questões e ${FC.length} cartões disponíveis.</p></div>
+<label for="mt">Meta</label><select id="mt"><option value="">Todas misturadas</option>${metas.map(([a,b])=>`<option value="${a}">Meta ${a} · ${b}</option>`).join('')}</select>
+<label for="bc">Estilo de banca</label><select id="bc"><option value="">Todos</option>${[...new Set(QS.map(q=>q.b))].map(b=>`<option value="${b}">${b=='PROVA'?'Só questões de prova':'Estilo '+b}</option>`).join('')}</select>
+<label for="n">Quantas questões</label><select id="n"><option>10</option><option>20</option><option>50</option><option value="999">Todas</option></select>
+<p id="av" role="alert"></p><button class="go" id="e">Estudar: comentário na hora</button><button class="sec" id="s">Simulado: com relógio e correção no fim</button>
+<button class="sec" id="er" ${pend().length?'':'disabled'}>Refazer meus erros (${pend().length})</button><button class="sec" id="fl">Flashcards para hoje (${venc().length})</button>`;
+const sel=()=>mix(QS.filter(q=>(!$('#mt').value||q.m==$('#mt').value)&&(!$('#bc').value||q.b==$('#bc').value))).slice(0,+$('#n').value);
+const ir=(l,s)=>l.length?rodar(l,s):($('#av').textContent='Não há questões com esse filtro. Escolha outro.');
+$('#e').onclick=()=>ir(sel(),0);$('#s').onclick=()=>ir(sel(),1);$('#er').onclick=()=>ir(mix(pend()),0);$('#fl').onclick=()=>cartoes(mix(venc($('#mt').value)).slice(0,20));scrollTo(0,0)}
+const nome=(q,l)=>q.ce?q.o[l].toUpperCase():l;
+const com=q=>`<p><b>Gabarito: ${nome(q,q.g)}</b></p>${q.f.map(x=>`<p>${x}</p>`).join('')}${q.base?`<p><b>Base:</b> ${q.base}</p>`:''}${q.c.v?`<p><b>Como ficaria certo:</b> ${q.c.v}</p>`:''}${q.c.x?`<p><b>Exemplo:</b> ${q.c.x}</p>`:''}${Object.entries(q.a).filter(([l])=>l!=q.g).map(([l,t])=>`<p><b>${l}, errada:</b> ${t}</p>`).join('')}${[['p','O pega'],['d','A palavra decisiva'],['r','Como não errar mais'],['m','E se o caso mudar?']].map(([k,n])=>q.c[k]?`<p><b>${n}:</b> ${q.c[k]}</p>`:'').join('')}`;
+function rodar(l,sim){let i=0;const R=[],t0=Date.now(),lim=l.length*125e3;clearInterval(tick);
+const fim=()=>{clearInterval(tick);const a=R.filter(x=>x.ok).length,e=R.filter(x=>!x.ok);const por={};R.forEach(x=>{const k='Meta '+x.q.m;por[k]=por[k]||[0,0];por[k][1]++;x.ok&&por[k][0]++});
+M.innerHTML=`<h1>Resultado</h1><div class="card"><p class="big">${a} de ${R.length} = ${R.length?Math.round(100*a/R.length):0}%</p><p>Tempo: ${Math.round((Date.now()-t0)/6e4)} min. Sem resposta: ${l.length-R.length}.</p><table>${Object.entries(por).map(([k,v])=>`<tr><td>${k}</td><td>${v[0]} de ${v[1]}</td></tr>`).join('')}</table></div>${e.length?'<h2>Corrija agora</h2>':''}${e.map(x=>`<div class="card er"><p class="mini">${x.q.tag}</p>${x.q.s.map(s=>`<p>${s}</p>`).join('')}<p><b>Você marcou:</b> ${nome(x.q,x.l)}</p>${com(x.q)}</div>`).join('')}<button class="go" id="z">Voltar ao início</button>`;$('#z').onclick=inicio;scrollTo(0,0)};
+if(sim)tick=setInterval(()=>{const f=lim-(Date.now()-t0);if(f<=0)return fim();const c=$('#rel');if(c)c.textContent=`${Math.floor(f/6e4)}:${String(Math.floor(f/1e3)%60).padStart(2,'0')}`},500);
+const mostra=()=>{if(i>=l.length)return fim();const q=l[i];M.innerHTML=`<div class="bar"><i style="width:${100*i/l.length}%"></i></div><p class="mini">Questão ${i+1} de ${l.length}${sim?' · <span id="rel"></span>':''}<br>${sim?'':q.tag}</p><h1>${sim?'':q.t}</h1>${q.s.map(x=>`<p>${x}</p>`).join('')}<div id="o">${Object.entries(q.o).map(([k,v])=>`<button data-k="${k}">${q.ce?`<b>${v}</b>`:`<b>${k})</b> ${v}`}</button>`).join('')}</div><div id="r"></div>`;scrollTo(0,0);
+M.querySelectorAll('#o button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,ok=k==q.g;R.push({q,l:k,ok});mem.q[q.id]={ok,d:Date.now()};save();if(sim){i++;return mostra()}
+M.querySelectorAll('#o button').forEach(x=>{x.disabled=true;if(x.dataset.k==q.g)x.classList.add('ok');else if(x==b)x.classList.add('er')});
+$('#r').innerHTML=`<div class="card ${ok?'ok':'er'}"><p class="big">${ok?'✔ Você acertou':'✘ Você errou'}</p>${com(q)}</div><button class="go" id="p">Próxima</button>`;$('#p').onclick=()=>{i++;mostra()};$('#p').focus({preventScroll:true});$('#r').scrollIntoView({block:'start'})})};mostra()}
+function cartoes(l){let i=0;const v=()=>{if(i>=l.length){M.innerHTML=`<h1>${l.length?'Cartões de hoje concluídos':'Nenhum cartão vence hoje'}</h1><p>O que você errou volta hoje. O que acertou volta em 1, 3, 7, 15 ou 30 dias.</p><button class="go" id="z">Voltar ao início</button>`;$('#z').onclick=inicio;return}
+const c=l[i],b=(mem.f[c.id]||{b:0}).b;M.innerHTML=`<p class="mini">Cartão ${i+1} de ${l.length} · Meta ${c.m} · ${c.c}</p><div class="card"><p class="big">${c.p}</p></div><button class="go" id="v">Ver resposta</button><div id="r"></div>`;
+$('#v').onclick=()=>{$('#v').remove();$('#r').innerHTML=`<div class="card ok"><p>${c.v}</p></div><div class="two"><button class="sec" id="n">Errei</button><button class="sec" id="s">Acertei</button></div>`;
+const d=n=>{mem.f[c.id]={b:n,d:Date.now()+(n?INT[n]*DIA:0)};save();i++;v()};$('#n').onclick=()=>d(0);$('#s').onclick=()=>d(Math.min(5,b+1))}};v();scrollTo(0,0)}
+$('#home').onclick=inicio;inicio();</script></body></html>
