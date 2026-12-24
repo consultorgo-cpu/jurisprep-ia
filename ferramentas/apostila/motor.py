@@ -28,14 +28,15 @@ ORT=dict(p.split('>') for p in 'têrmos>termos têrmo>termo pôsto>posto fôr>fo
 def lei(cod,arts):
     s=re.sub(r'\s+',' ',open(f'{D}/a_{cod}.txt',encoding='utf8').read()); h=''
     for n in arts.split():
-        m=re.search(rf'\bArt\.?\s*{n}(?:[ºo°]|\.|(?=\s))(?!-)(?=\.?\s*[A-ZÊÉ\[(])',s) if '-' not in n else re.search(rf'\bArt\.\s*{n}\.',s)
+        m=re.search(rf'\bArt\.?\s*{n}(?:[ºo°]|\.|(?=[\s-]))(?!-[A-Z]\b)(?=\.?\s*(?:[-–]\s*)?[A-ZÊÉ\[(])',s) if '-' not in n else re.search(rf'\bArt\.\s*{n}\.',s)
         assert m,(cod,n)
         r=s[m.start():]; e=re.search(r'(?<!nos )(?<!dos )(?<!do )(?<!no )(?<!\()\bArt\.?\s*\d+(?:-[A-Z])?\s*[ºo°.]?\s*[-–.]?\s+(?=[A-ZÊÉ(])',r[8:]); r=r[:8+e.start()] if e else r[:3000]
         r=re.split(r' (?:TÍTULO|CAPÍTULO|#+) ',r)[0]
         r=re.sub(r'\[\((?:Vide|Vig|Pro).*?\)\]','',r); r=re.sub(r'\[Promulgação partes vetadas\]','',r)
         r=re.sub(r'\[\((Inclu|Reda|Renum)[^)]*?(Lei|Emenda Constitucional) nº ([\d.]+),? de ([^)]*?(\d{4}))\)\]',r'{\2 \3/\5}',r)
-        r=re.sub(r'\*\*caput\*\*','caput',r); r=re.sub(r'\s*\*\*[^*]+\*\*\s*',' ',r).replace('_','')
+        r=re.sub(r'(§\s?\d+)\s*\*{0,2}\s*[º°]\*{0,2}\s*[-–]\s*',r'\1º ',r); r=re.sub(r'Parágrafo único\s*[-–]\s*','Parágrafo único. ',r); r=re.sub(r'\*\*caput\*\*','caput',r); r=re.sub(r'\s*\*\*[^*]+\*\*\s*',' ',r).replace('_','')
         r=re.sub(r'\[([^\]]*)\]',r'\1',r); r=re.sub(r'(?<= )3º (?=São ded)','§ 3º ',r); r=re.sub(r'^Art\.?\s*','Art. ',r)
+        r=re.sub(r'(\{[^}]+\})(?:\s*\1)+',r'\1',r) # a rubrica removida deixava a mesma nota de redacao repetida
         for a,b in ORT.items(): r=re.sub(rf'\b{a}\b',b,r)
         r=re.sub(r'\s+(?=§\s?\d+[º°o]\s(?=[A-ZÊ])|Parágrafo único\. |[a-i]\) |[IVX]+ [-–—] )','\n',r).strip()
         ps=r.split('\n'); h+=f'<div class="art"><p>'+re.sub(r'^(Art\. [\dA-Z-]+[º°]?\.?)',r'<b class="an">\1</b>',hl(html.escape(ps[0],False)).replace('<b class="l">Art.','Art.') if 0 else fx(ps[0],0).replace('Art. '+n,f'<b class="an">Art. {n}</b>',1) )+'</p>'
