@@ -1,0 +1,71 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{TITULO}}</title>
+<style>{{CSS}}</style>
+<style>
+:root{--f:17px;--bg:#f7f5ef;--pp:#fffefa;--tx:#2a3140;--ln:#dfe4ea;--az:#38557f}
+html{scroll-behavior:smooth;scroll-padding-top:66px}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{font:var(--f)/1.75 Verdana,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx)}
+h1,h2,h3,.t,.ct,.k1,.k2,.k3,.k4,.capa h1,.capa p,.cap h1,.qm,.mc,.mb b{font-family:"Segoe UI",Roboto,Verdana,Arial,sans-serif!important}
+#bar{position:sticky;top:0;z-index:9;display:flex;gap:8px;align-items:center;background:#2b4a72;color:#fff;padding:9px 14px}#bar b{color:#fff;font-size:15px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar button,.bt{font:600 14px "Segoe UI",Roboto,Verdana,sans-serif;border:1px solid #b9cbdc;background:#f1f5fa;color:#2a4468;border-radius:9px;min-height:40px;padding:6px 13px;cursor:pointer}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #d8a93f;outline-offset:2px}
+#prog{position:sticky;top:58px;z-index:8;height:4px;background:#dfe4ea}#prog i{display:block;height:100%;width:0;background:#6fa585}
+#wrap{display:flex;max-width:1240px;margin:auto}#nav{width:300px;flex:none;position:sticky;top:62px;height:calc(100vh - 62px);overflow:auto;padding:14px 10px 40px;font-size:14px;line-height:1.4;border-right:1px solid var(--ln)}
+#nav a{display:block;color:var(--tx);font-weight:400;padding:7px 9px;border-radius:7px}#nav a.n1{font-weight:700;color:var(--az);margin-top:8px}#nav a.n2{padding-left:20px}#nav a.on{background:#e4ebf3}#nav input{width:100%;font:inherit;padding:9px;border:1px solid #b9cbdc;border-radius:8px;margin-bottom:6px;background:var(--pp);color:var(--tx)}
+main{flex:1;min-width:0;background:var(--pp);padding:0 34px 80px;max-width:860px}
+.capa{height:auto;margin:0 -34px;padding:12px}.cm{height:auto;padding:34px 28px}.capa h1{font-size:34px}.capa img{position:static;margin:14px auto;display:block;width:170px}.k2 b,.k2 span{display:inline-block;margin-bottom:4px}.capa .k2{line-height:1.7}.k5{position:static;margin-top:16px;gap:12px;flex-wrap:wrap}.capa li{font-size:15px}
+table{font-size:.9em}.tw{overflow-x:auto}.bx{padding:13px 18px}.t{font-size:1em}.q{padding:16px 18px;margin-bottom:22px}.op{padding:11px 14px;margin:8px 0;cursor:pointer;min-height:44px}.op:hover{border-color:#8fabcb}.op.ok{background:#eaf5ee;border-color:#6fa585}.op.no{background:#f9efee;border-color:#c99a9f}.op.ok>b{background:#6fa585;color:#fff}.op.no>b{background:#b98088;color:#fff}.done .op{cursor:default}
+.rs{flex-wrap:wrap}.res{height:auto;min-height:30px;padding:5px 12px;font-weight:700;color:var(--tx);min-width:220px}.pb{display:none}.g{margin-top:14px}.g[hidden]{display:none}
+.fcs>div{cursor:pointer;min-height:130px}.fcs .rp{border-top:1px dashed #d8bf7c;margin-top:8px;padding-top:8px;font-weight:400}.fo textarea{width:100%;min-height:420px;font:inherit;line-height:1.9;padding:14px;border:1px solid var(--ln);border-radius:9px;background:var(--pp);color:var(--tx)}.fo div{border:0!important;height:auto!important}
+.fr td:nth-child(n+3){cursor:pointer;min-width:44px}.fr td.ok{background:#dff0e5!important}.fr td.no{background:#f5e2e2!important}
+#pnl{position:fixed;right:12px;top:66px;z-index:10;width:min(350px,94vw);max-height:80vh;overflow:auto;background:var(--pp);color:var(--tx);border:1px solid var(--ln);border-radius:13px;box-shadow:0 8px 28px #0003;padding:16px;font-size:15px}#pnl[hidden]{display:none}#pnl .bt{margin:4px 4px 4px 0}
+.vz{margin-left:auto;font:600 12px "Segoe UI",sans-serif;border:1px solid #c9d5e2;background:#ffffffb0;color:#40648f;border-radius:14px;padding:4px 11px;cursor:pointer;text-transform:none}
+.esp{letter-spacing:.045em;word-spacing:.16em;line-height:2}
+.esc{--bg:#1d232c;--pp:#242b35;--tx:#dfe4ea;--ln:#3a4452;--az:#a9c4e0}.esc main b,.esc h3,.esc h4,.esc .t,.esc .qt,.esc .s{color:#b9d0e8!important}.esc .bx,.esc .q,.esc .g,.esc .gr,.esc .op,.esc .fcs>div,.esc .mb,.esc .dy,.esc .dn,.esc .res,.esc .ae,.esc .art{background:#2b333f!important;color:var(--tx)}.esc td{background:#2b333f!important;color:var(--tx)}.esc .op.ok{background:#2c4638!important}.esc .op.no{background:#4a3336!important}.esc #nav a.on{background:#35404e}
+@media(max-width:900px){#nav{display:none;position:fixed;inset:62px 0 0 0;width:auto;background:var(--pp);z-index:9}#nav.ab{display:block}main{padding:0 16px 70px}.capa{margin:0 -16px}.mr,.fcs{grid-template-columns:1fr}.dt{grid-template-columns:1fr}.dp{grid-column:1}.capa h1{font-size:27px}.cap h1{font-size:21px}#bar .lb{display:none}}
+@media(min-width:901px){#mn{display:none}}
+@media print{#bar,#prog,#nav,#pnl,.vz{display:none!important}}
+</style></head><body>
+<div id="bar"><button id="mn" aria-label="Abrir índice">☰</button><b>{{NOME}} · {{META}}</b><button id="bp" aria-expanded="false">📊 <span class="lb">Meu placar</span></button><button id="ba" aria-expanded="false">Aa <span class="lb">Leitura</span></button></div><div id="prog"><i></i></div>
+<div id="pnl" hidden></div>
+<div id="wrap"><nav id="nav" aria-label="Índice"><input id="bus" type="search" placeholder="Buscar no volume" aria-label="Buscar no volume"><div id="ach"></div><div id="idx">{{NAV}}</div></nav><main>{{CAPA}}{{CORPO}}</main></div>
+<script>
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],K='pmgo-{{ID}}';let S={r:{},t:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const salva=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+// tabelas largas rolam sozinhas no celular
+$$('main table').forEach(t=>{const w=document.createElement('div');w.className='tw';t.before(w);w.append(t)});
+// questoes: o comentario entra na propria questao e so abre depois da resposta
+$$('.q').forEach(q=>{const k=q.id.slice(1),g=$('#g'+k),res=$('.res',q),v=$('.v',q),ops=$$('.op',q);
+ const nr=document.createElement('div');nr.className='res';nr.setAttribute('role','status');res.replaceWith(nr);$('.ct2',q)?.remove();if(g){g.hidden=true;$('.vq',g)?.remove();q.append(g)}
+ const b=document.createElement('button');b.className='bt';b.textContent='Refazer';b.hidden=true;v.replaceWith(b);
+ const pinta=l=>{q.classList.add('done');ops.forEach(o=>{const[,,,,x,a]=o.dataset.u.split('/');if(x==a)o.classList.add('ok');else if(x==l)o.classList.add('no')});const a=ops[0].dataset.u.split('/')[5],n=q.querySelector('.ce')?{C:'Certo',E:'Errado'}[a]:a;nr.textContent=l==a?'✔ Você acertou. Resposta: '+n+'.':'✘ Quase. A resposta é '+n+'. Leia o comentário.';if(g)g.hidden=false;b.hidden=false};
+ ops.forEach(o=>{o.dataset.u=o.getAttribute('href');o.removeAttribute('href');o.setAttribute('role','button');o.tabIndex=0;const f=()=>{if(q.classList.contains('done'))return;const p=o.dataset.u.split('/');S.r[k]=p[4]+p[5];salva();pinta(p[4]);barra()};o.onclick=f;o.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();f()}}});
+ b.onclick=()=>{delete S.r[k];salva();q.classList.remove('done');ops.forEach(o=>o.classList.remove('ok','no'));nr.textContent='';if(g)g.hidden=true;b.hidden=true;barra()};
+ if(S.r[k])pinta(S.r[k][0])});
+$$('h2[id^=g]').forEach(h=>{const n=h.nextElementSibling;if(n?.classList.contains('gr'))n.remove();$$('#idx a').find(a=>a.hash=='#'+h.id)?.remove();h.remove()});
+// cartoes
+const V=$('.vs');$$('.fcs>div').forEach(c=>{const l=$('a',c),r=$(l.hash.replace('#','#'))?.cells[1].innerHTML,p=document.createElement('div');p.className='rp';p.innerHTML=r||'';p.hidden=true;l.replaceWith(p);const h=document.createElement('small');h.textContent='Toque para virar';c.append(h);c.tabIndex=0;c.setAttribute('role','button');const f=()=>{p.hidden=!p.hidden;h.textContent=p.hidden?'Toque para virar':'Toque para esconder'};c.onclick=f;c.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();f()}}});
+if(V){const w=V.closest('.tw'),h=w.previousElementSibling;w.remove();if(h?.tagName=='H2'){$$('#idx a').find(a=>a.hash=='#'+h.id)?.remove();h.remove()}}
+// 40 frases
+$$('.fr').forEach(t=>{const rs=$$('main table').filter(x=>x!=t&&x.tHead?.rows[0].cells[1]?.textContent.startsWith('Gab'))[0];if(!rs)return;const w=rs.closest('.tw'),h=w.previousElementSibling,G=$$('tbody tr',rs).map(r=>[r.cells[1].textContent.trim(),r.cells[2].innerHTML]);w.remove();if(h?.tagName=='H2'){$$('#idx a').find(a=>a.hash=='#'+h.id)?.remove();h.remove()}
+ $$('tbody tr',t).forEach((r,i)=>[2,3].forEach(j=>{const c=r.cells[j];c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label',j==2?'Certo':'Errado');const f=()=>{if(r.dataset.f)return;r.dataset.f=1;const ok=(j==2?'C':'E')==G[i][0];c.className=ok?'ok':'no';c.textContent=ok?'✔':'✘';const d=document.createElement('div');d.innerHTML='<b>'+(G[i][0]=='C'?'Certo':'Errado')+'.</b> '+G[i][1];d.style.fontSize='.9em';r.cells[1].append(d)};c.onclick=f;c.onkeydown=e=>{if(e.key=='Enter')f()}}))});
+// folhas de resposta
+$$('.fo').forEach((f,i)=>{f.innerHTML='<textarea aria-label="Sua resposta" placeholder="Escreva aqui. O texto fica salvo neste aparelho."></textarea><p></p>';const a=$('textarea',f),p=$('p',f),c=()=>{const n=a.value.trim()?a.value.trim().split(/\s+/).length:0;p.textContent=n+' palavras · cerca de '+Math.ceil(n/10)+' linhas manuscritas (estimativa: 10 palavras por linha)'};a.value=S.t[i]||'';a.oninput=()=>{S.t[i]=a.value;salva();c()};c()});
+// placar no texto
+const conta=()=>{const v=Object.values(S.r),a=v.filter(x=>x[0]==x[1]).length;return[a,v.length]};
+$$('.pl').forEach(p=>{p.innerHTML='<button class="bt">Ver meu placar</button>';$('button',p).onclick=()=>painel('p')});
+function barra(){const[,n]=conta();$('#prog i').style.width=100*n/$$('.q').length+'%'}
+const caps=()=>{const o={};for(const k in S.r){const c=+k.slice(1,3);(o[c]=o[c]||[0,0])[1]++;if(S.r[k][0]==S.r[k][1])o[c][0]++}return o};
+function painel(q){const P=$('#pnl');if(!P.hidden&&P.dataset.q==q){P.hidden=true;return}P.dataset.q=q;P.hidden=false;
+ if(q=='p'){const[a,n]=conta(),o=caps(),er=Object.keys(S.r).filter(k=>S.r[k][0]!=S.r[k][1]);P.innerHTML='<b>Meu placar</b><p>'+(n?a+' acertos em '+n+' respondidas = '+Math.round(100*a/n)+'%':'Responda alguma questão para ver o placar.')+'</p>'+Object.keys(o).map(c=>'<p>Capítulo '+c+': '+o[c][0]+' de '+o[c][1]+' ('+Math.round(100*o[c][0]/o[c][1])+'%)</p>').join('')+(er.length?'<b>Refazer estas</b><p>'+er.map(k=>'<a href="#p'+k+'">'+k.replace('_','-')+'</a>').join(' · ')+'</p>':'')+'<button class="bt" id="ze">Zerar respostas</button><p style="font-size:13px">Fica salvo só neste aparelho.</p>';$('#ze').onclick=()=>{if(confirm('Apagar todas as respostas?')){S.r={};salva();location.reload()}}}
+ else{P.innerHTML='<b>Leitura</b><p>Tamanho da letra<br><button class="bt" data-f="-1">A−</button><button class="bt" data-f="1">A+</button></p><p>Fundo<br><button class="bt" data-c="">Claro</button><button class="bt" data-c="esc">Escuro</button></p><p><button class="bt" data-e="1">Mais espaço entre letras</button></p>';P.onclick=e=>{const d=e.target.dataset;if(d.f){S.f=Math.min(24,Math.max(14,(S.f||17)+ +d.f))}else if('c' in d)S.c=d.c;else if(d.e)S.e=!S.e;else return;salva();aplica()}}}
+function aplica(){document.documentElement.style.setProperty('--f',(S.f||17)+'px');document.body.classList.toggle('esc',S.c=='esc');document.body.classList.toggle('esp',!!S.e)}
+$('#bp').onclick=()=>painel('p');$('#ba').onclick=()=>painel('a');$('#mn').onclick=()=>$('#nav').classList.toggle('ab');$('#nav').onclick=e=>{if(e.target.closest('a'))$('#nav').classList.remove('ab')};
+// ouvir o quadro
+if('speechSynthesis' in window)$$('.bx>.t').forEach(t=>{const b=document.createElement('button');b.className='vz';b.textContent='🔊 Ouvir';b.onclick=()=>{const on=b.dataset.on;speechSynthesis.cancel();$$('.vz').forEach(x=>{x.textContent='🔊 Ouvir';delete x.dataset.on});if(on)return;const c=t.parentElement.cloneNode(true);$$('.vz,i',c).forEach(x=>x.remove());const u=new SpeechSynthesisUtterance(c.innerText||c.textContent);u.lang='pt-BR';u.rate=.95;u.onend=()=>{b.textContent='🔊 Ouvir';delete b.dataset.on};b.textContent='⏹ Parar';b.dataset.on=1;speechSynthesis.speak(u)};t.append(b)});
+// busca
+const nz=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();let tb;$('#bus').oninput=e=>{clearTimeout(tb);tb=setTimeout(()=>{const v=nz(e.target.value.trim()),A=$('#ach');A.textContent='';$('#idx').hidden=v.length>2;if(v.length<3)return;const m=$$('main h2,main h3,main p,main li,main tr').filter(x=>!x.closest('[hidden]')&&nz(x.textContent).includes(v)).slice(0,40);if(!m.length)A.textContent='Nada encontrado.';m.forEach(x=>{const a=document.createElement('a');a.href='#';a.textContent=x.textContent.trim().slice(0,90);a.onclick=ev=>{ev.preventDefault();x.scrollIntoView({block:'center'});x.style.outline='3px solid #d8bf7c';setTimeout(()=>x.style.outline='',2500)};A.append(a)})},250)};
+// indice acompanha a leitura
+const L=$$('#idx a');const ob=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){L.forEach(a=>a.classList.toggle('on',a.hash=='#'+e.target.id))}}),{rootMargin:'-70px 0px -75% 0px'});L.forEach(a=>{const h=document.getElementById(a.hash.slice(1));if(h)ob.observe(h)});
+aplica();barra();
+</script></body></html>

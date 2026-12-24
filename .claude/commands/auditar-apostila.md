@@ -263,3 +263,14 @@ Meta: o aluno reconhece a armadilha antes de ler as alternativas. O modo COMPLET
 **15.8 Segunda leitura.** Depois de pronto, releia como banca: ache duas respostas defensáveis, comentário que contradiz a aula, número sem marco inicial e tema divergente contado como pacífico. Corrija e gere de novo.
 
 **15.9 Proibido** anunciar "perfeito" ou "melhor do mercado". Diga o que foi testado e o que ficou sem conferir.
+
+## Fechamento obrigatório de cada volume
+
+Em `ferramentas/apostila/`:
+
+1. `python3 motor.py conteudo.txt saida.pdf` gera o PDF **e** o HTML completo (`saida.html`, um arquivo só, funciona sem internet).
+2. `python3 testar.py saida.pdf base.txt` reprova se houver código escondido (`@@...@@`), tag crua, falta de marcadores laterais ou questão sem exatamente uma resposta certa.
+3. `python3 aliviar.py saida.pdf final.pdf` reduz o arquivo.
+4. Para volume pronto que não veio do motor: `python3 limpar_codigos.py entrada.pdf saida.pdf`. Códigos do tipo `@@GB:...@@` entregam o gabarito na busca e na cópia.
+5. Cores suaves: destaque completo só na lei literal; no texto corrido, apenas artigo e prazo.
+6. Confira o sumário impresso contra a página real de cada capítulo.

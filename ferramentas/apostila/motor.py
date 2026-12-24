@@ -14,12 +14,14 @@ REF=r'''(?:(?:CPPM|CPM|CPP|CP|CF/88|CF)[,]\s)?\b[Aa]rts?\.\s\d+[º°]?(?:-[A-Z])
 RED=r'\b(?:[Nn]ão|NÃO|[Nn]unca|NUNCA|[Nn]enhuma?|[Ss]alvo|[Ee]xceto|[Ss]omente|[Aa]penas|[Ss]empre|[Jj]amais|[Vv]edad[oa]s?|[Pp]roibid[oa]s?|[Pp]roíbe|[Ee]rrad[oa]s?|ERRADO|[Ii]mprorrogáve(?:l|is))\b'
 NUM=r'\b(?:\d+|vinte|trinta|quarenta|cinco|quinze|três|quatro|quarenta e oito|48 \(quarenta e oito\))\s(?:dias|horas|meses)(?:\sconsecutivas)?\b'
 PAT=re.compile(f'({REF})|({RED})|({NUM})')
-def hl(t): return PAT.sub(lambda m:f'<b class="r">{m[0]}</b>' if m[2] else f'<b class="n">{m[0]}</b>' if m[3] else f'<b class="l">{m[0]}</b>',t)
-def fx(t,h=True):
+def hl(t,lei=False): # destaque completo so na lei literal; no texto corrido, apenas artigos e prazos, para nao cansar a leitura
+    if not lei: return PAT.sub(lambda m:m[0] if m[2] else f'<b class="n">{m[0]}</b>' if m[3] else f'<b class="l">{m[0]}</b>',t)
+    return PAT.sub(lambda m:f'<b class="r">{m[0]}</b>' if m[2] else f'<b class="n">{m[0]}</b>' if m[3] else f'<b class="l">{m[0]}</b>',t)
+def fx(t,h=True,lei=False):
     t=html.escape(t,False)
     t=re.sub(r'\[([^\]]+)\]\((https?://[^)]+)\)',r'<a href="\2">\1 ↗</a>',t)
     t=re.sub(r'\*\*(.+?)\*\*',r'<b>\1</b>',t); t=re.sub(r'(?<!\w)_([^_]+)_(?!\w)',r'<i>\1</i>',t)
-    if h: t=''.join(p if p.startswith('<') else hl(p) for p in re.split(r'(<a .*?</a>|<[^>]+>)',t))
+    if h: t=''.join(p if p.startswith('<') else hl(p,lei) for p in re.split(r'(<a .*?</a>|<[^>]+>)',t))
     return t
 # ---------- lei literal
 ORT=dict(p.split('>') for p in 'têrmos>termos têrmo>termo pôsto>posto fôr>for fôrças>forças dêle>dele dêste>deste dêste>deste nêle>nele Êste>Este Êsse>Esse êste>este êle>ele aquêle>aquele Tôdas>Todas tôdas>todas fôlhas>folhas fôro>foro prêso>preso sôlto>solto sôbre>sobre acêrca>acerca colhêr>colher nôvo>novo fôssem>fossem estabelecimento>estabelecimento dactilografadas>datilografadas interêsse>interesse êrro>erro dêsse>desse nêste>neste acôrdo>acordo exercê-la>exercê-la segrêdo>segredo pôr>pôr'.split())
@@ -38,11 +40,11 @@ def lei(cod,arts):
         r=re.sub(r'\s+(?=§\s?\d+[º°o]\s(?=[A-ZÊ])|Parágrafo único\. |[a-i]\) |[IVX]+ [-–—] )','\n',r).strip()
         ps=r.split('\n'); h+=f'<div class="art"><p>'+re.sub(r'^(Art\. [\dA-Z-]+[º°]?\.?)',r'<b class="an">\1</b>',hl(html.escape(ps[0],False)).replace('<b class="l">Art.','Art.') if 0 else fx(ps[0],0).replace('Art. '+n,f'<b class="an">Art. {n}</b>',1) )+'</p>'
         for p in ps[1:]:
-            k='al' if re.match(r'[a-i]\)|[IVX]+ ',p) else 'pg'; h+=f'<p class="{k}">{fx(p)}</p>'
+            k='al' if re.match(r'[a-i]\)|[IVX]+ ',p) else 'pg'; h+=f'<p class="{k}">{fx(p,lei=True)}</p>'
         h+='</div>'
     return re.sub(r'\{([^}]+)\}',r'<span class="red">(\1)</span>',h)
 # ---------- blocos
-BX=dict(prova=('🧭','blue'),outras=('💬','green'),ex=('💡','green'),regra=('🎯','red'),quadro=('🧩','blue'),mapa=('🗺️','blue'),pega=('⚠️','purple'),macete=('🧠','yellow'),caso=('🚨','orange'),lei=('📜','law'),julg=('⚖️','navy'),oral=('🎙️','teal'),disc=('✍️','red'),rev=('🧠','blue'),plantao=('👮','teal'),novo=('🆕','teal'),peca=('📄','paper'),nota=('📌','grey'),fc=('🃏','yellow'),fcr=('🔑','navy'))
+BX=dict(prova=('🧭','blue'),outras=('💬','green'),ex=('💡','green'),regra=('🎯','red'),quadro=('🧩','blue'),mapa=('🗺️','blue'),pega=('⚠️','purple'),macete=('🧠','yellow'),caso=('🚨','orange'),lei=('📜','law'),julg=('⚖️','navy'),oral=('🎙️','teal'),disc=('✍️','navy'),rev=('🧠','blue'),plantao=('👮','teal'),novo=('🆕','teal'),peca=('📄','paper'),nota=('📌','grey'),fc=('🃏','yellow'),fcr=('🔑','navy'))
 H=[];toc=[];state=dict(box=None,cap=0,deg=0,qs=[],ul=None)
 def shut():
     if state['ul']: H.append(f"</{state['ul']}>"); state['ul']=None
@@ -56,13 +58,13 @@ def flush_q():
     qs=state['qs']; state['qs']=[]
     if not qs: return
     c=state['cap']; close()
-    H.append(f'<h2 id="q{c}">Questões do capítulo {c}</h2><div class="bx green"><div class="t"><i>💡</i>Como resolver</div><p>Resolva <b>sem consultar</b>. Clique na letra: o PDF diz na hora se você acertou. Depois anote sua certeza: <b>C</b> (sabia), <b>D</b> (dúvida) ou <b>X</b> (chutei).</p><p>As de prova vêm primeiro. Toda questão <b>autoral</b> está identificada.</p></div>'); toc.append((2,f'Questões do capítulo {c}',f'q{c}'))
+    H.append(f'<h2 id="q{c}">Questões do capítulo {c}</h2><div class="bx green"><div class="t"><i>💡</i>Como resolver</div><p>Resolva <b>sem consultar</b>. Toque na alternativa inteira: o PDF diz na hora se você acertou. Depois anote sua certeza: <b>C</b> (sabia), <b>D</b> (dúvida) ou <b>X</b> (chutei).</p><p>As de prova vêm primeiro. Toda questão <b>autoral</b> está identificada.</p></div>'); toc.append((2,f'Questões do capítulo {c}',f'q{c}'))
     qs.sort(key=lambda q:not q['tag'].startswith('PROVA'))
     TQ.extend(qs)
     for i,q in enumerate(qs,1):
         q['n']=f'C{c:02d}-{i:02d}'; k=q['n'].replace('-','_'); ce=not q['op']
         ls=['C','E'] if ce else list(q['op'])
-        H.append(f'''<div class="q" id="p{k}"><div class="qm"><b>{q['n']}</b> {html.escape(q['tag'])}</div><div class="qc">{html.escape(M['mat'])} › {html.escape(q['ass'])} · <span>{q['cat']}</span></div><p class="qt">{fx(q['tit'],0)}</p>'''+''.join(f'<p>{fx(x,0)}</p>' for x in q['stem'].split(' // '))+''.join(f'<p class="o"><b>{l})</b> {fx(o,0)}</p>' for l,o in q['op'].items())+f'''<div class="mk"><span>Marque:</span>'''+''.join(f'<a href="https://mk.x/{k}/{l}/{q["ans"]}">{dict(C="Certo",E="Errado")[l] if ce else l}</a>' for l in ls)+f'''<span>Certeza: C · D · X</span></div><div class="rs"><a class="res" href="https://rs.x/{k}">&nbsp;</a><a class="v" href="#g{k}">Ver gabarito e comentário ›</a></div></div>''')
+        H.append(f'''<div class="q" id="p{k}"><div class="qm"><b>{q['n']}</b> {html.escape(q['tag'])}</div><div class="qc">{html.escape(M['mat'])} › {html.escape(q['ass'])} · <span>{q['cat']}</span></div><p class="qt">{fx(q['tit'],0)}</p>'''+''.join(f'<p>{fx(x,0)}</p>' for x in q['stem'].split(' // '))+('<div class="ce">' if ce else '')+''.join(f'<a class="op" href="https://mk.x/{k}/{l}/{q["ans"]}"><b>{l}</b><span>{dict(C="Certo",E="Errado")[l] if ce else fx(q["op"][l],0)}</span></a>' for l in ls)+('</div>' if ce else '')+f'''<div class="rs"><a class="res" href="https://rs.x/{k}">&nbsp;</a><span class="ct2">Certeza: C · D · X</span><a class="v" href="#g{k}">Ver comentário ›</a></div></div>''')
     H.append(f'<h2 id="g{c}" class="nova">Gabarito e comentários do capítulo {c}</h2><div class="gr"><div class="t"><i>🔑</i>Gabarito rápido</div>'); toc.append((2,f'Gabarito e comentários do capítulo {c}',f'g{c}'))
     for q in qs:
         k=q['n'].replace('-','_'); w={'C':'CERTO','E':'ERRADO'}[q['ans']] if not q['op'] else q['ans']; q['w']=w
@@ -153,12 +155,12 @@ d,pg=render({}); d,p2=render(pg)
 if p2!=pg: d,p2=render(p2)
 faltam=[a for _,_,a in toc if a not in p2]; assert not faltam,faltam
 # ---------- fundo, cabecalho, rodape e campos
-F=os.path.expanduser('~/.fonts/'); NAV=(.05,.14,.33); CR=(1,.996,.965); W,Hh=d[0].rect.br
-nq=0;campos=[]
+F=os.path.expanduser('~/.fonts/'); NAV=(.17,.29,.45); CR=(1,.996,.965); W,Hh=d[0].rect.br
+nq=0;campos=[];VI=set()
 for n,p in enumerate(d):
     p.wrap_contents()
     if n:
-        p.draw_rect(fitz.Rect(0,0,W,34),color=None,fill=NAV); p.draw_rect(fitz.Rect(0,34,W,35.6),color=None,fill=(.78,.06,.18))
+        p.draw_rect(fitz.Rect(0,0,W,34),color=None,fill=NAV); p.draw_rect(fitz.Rect(0,34,W,35.6),color=None,fill=(.85,.75,.49))
         p.insert_text((42,21),f"PMGO · {M['mat'].upper()} · SEMANA {M['sem']} · META {M['meta']}",fontsize=6.6,fontname='pr',fontfile=F+'Poppins-Regular.ttf',color=(1,1,1))
         t='PROFESSOR VANILDO'; f=fitz.Font(fontfile=F+'Poppins-Bold.ttf'); p.insert_text((W-42-f.text_length(t,6.6),21),t,fontsize=6.6,fontname='pb',fontfile=F+'Poppins-Bold.ttf',color=(1,1,1))
         p.draw_line((42,Hh-38),(W-42,Hh-38),color=(.75,.8,.88),width=.6)
@@ -171,17 +173,22 @@ for n,p in enumerate(d):
     for l in p.get_links():
         u=l.get('uri','') or ''
         if re.match(r'https://(mk|rs|pl)\.x/',u): wd.append((u,l['from'])); p.delete_link(l)
-    for u,r in wd:
+    un={}
+    for u,r in wd: un[u]=un[u]|r if u in un else r
+    for u,r in un.items():
+        if u in VI: continue
+        VI.add(u)
         w=fitz.Widget(); w.rect=r; a=u.split('/')[3:]
         if u.startswith('https://rs'):
-            w.field_type=fitz.PDF_WIDGET_TYPE_TEXT; w.field_name='r_'+a[0]; w.text_fontsize=9; w.field_flags=1; w.field_value=''; w.text_color=(.7,.05,.15); w.border_width=0
+            w.field_type=fitz.PDF_WIDGET_TYPE_TEXT; w.field_name='r_'+a[0]; w.text_fontsize=9; w.field_flags=1; w.field_value=''; w.text_color=(.55,.27,.31); w.border_width=0
         else:
             w.field_type=fitz.PDF_WIDGET_TYPE_BUTTON; w.field_flags=65536; w.border_width=0; w.button_caption=''
             if a[0]=='calc': w.field_name='b_calc'; w.script='var t=0,c=0;for(var i=0;i<this.numFields;i++){var n=this.getNthFieldName(i);if(n.substr(0,2)=="r_"&&n!="r_PLACAR"){var v=String(this.getField(n).value);if(v){t++;if(v.indexOf("ACERTOU")>=0)c++;}}}this.getField("r_PLACAR").value=t?(c+" de "+t+" respondidas = "+Math.round(c*100/t)+"%"):"Responda alguma questao antes.";'
             else:
                 k,l,g_=a; ok=l==g_; nome={'C':'CERTO','E':'ERRADO'}.get(g_,g_) if not any(('/'+k+'/A/') in x[0] for x in wd) else g_
-                w.field_name=f'b_{k}_{l}'; w.script=f'var f=this.getField("r_{k}");f.value="{"VOC\\u00ca ACERTOU! A resposta" if ok else "VOC\\u00ca ERROU. A resposta correta"} \\u00e9 {nome}.";f.textColor={"[\"RGB\",0,0.45,0.15]" if ok else "[\"RGB\",0.75,0.05,0.15]"};'; nq+=1
+                w.field_name=f'b_{k}_{l}'; w.script=f'var f=this.getField("r_{k}");f.value="{"VOC\\u00ca ACERTOU! A resposta" if ok else "VOC\\u00ca ERROU. A resposta correta"} \\u00e9 {nome}.";f.textColor={"[\"RGB\",0.18,0.42,0.3]" if ok else "[\"RGB\",0.56,0.27,0.31]"};'; nq+=1
         p.add_widget(w)
 d.set_metadata({'title':f"PMGO · Semana {M['sem']} · Meta {M['meta']} · {M['titulo']}",'author':'Professor Vanildo · Mentoria Mentes Superiores'})
-d.save(out,garbage=3,deflate=True)
+d.subset_fonts(); d.save(out,garbage=4,deflate=True,deflate_fonts=True,use_objstms=1)
+import leitor; leitor.gera(out[:-4]+'.html',M,CAPA,H,toc,fx,D)
 print(out,len(d),'pgs',nq,'botoes',round(os.path.getsize(out)/1e6,2),'MB')
