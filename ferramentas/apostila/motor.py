@@ -24,21 +24,22 @@ def fx(t,h=True,lei=False):
     if h: t=''.join(p if p.startswith('<') else hl(p,lei) for p in re.split(r'(<a .*?</a>|<[^>]+>)',t))
     return t
 # ---------- lei literal
-ORT=dict(p.split('>') for p in 'têrmos>termos têrmo>termo pôsto>posto fôr>for fôrças>forças dêle>dele dêste>deste dêste>deste nêle>nele Êste>Este Êsse>Esse êste>este êle>ele aquêle>aquele Tôdas>Todas tôdas>todas fôlhas>folhas fôro>foro prêso>preso sôlto>solto sôbre>sobre acêrca>acerca colhêr>colher nôvo>novo fôssem>fossem estabelecimento>estabelecimento dactilografadas>datilografadas interêsse>interesse êrro>erro dêsse>desse nêste>neste acôrdo>acordo exercê-la>exercê-la segrêdo>segredo pôr>pôr'.split())
+ORT=dict(p.split('>') for p in 'têrmos>termos têrmo>termo pôsto>posto fôr>for fôrças>forças dêle>dele dêste>deste dêste>deste nêle>nele Êste>Este Êsse>Esse êste>este êle>ele aquêle>aquele Tôdas>Todas tôdas>todas fôlhas>folhas fôro>foro prêso>preso sôlto>solto sôbre>sobre acêrca>acerca colhêr>colher nôvo>novo fôssem>fossem estabelecimento>estabelecimento dactilografadas>datilografadas interêsse>interesse êrro>erro dêsse>desse nêste>neste acôrdo>acordo exercê-la>exercê-la têrço>terço fôrça>força tôda>toda comêço>começo segrêdo>segredo pôr>pôr'.split())
 def lei(cod,arts):
     s=re.sub(r'\s+',' ',open(f'{D}/a_{cod}.txt',encoding='utf8').read()); h=''
     for n in arts.split():
-        m=re.search(rf'\bArt\.?\s*{n}(?:[ºo°]|\.|(?=[\s-]))(?!-[A-Z]\b)(?=\.?\s*(?:[-–]\s*)?[A-ZÊÉ\[(])',s) if '-' not in n else re.search(rf'\bArt\.\s*{n}\.',s)
+        m=re.search(rf'\bArt\.?\s*{n}(?:[ºo°]|\.|(?=[\s-]))(?!-[A-Z]\b)(?=\.?\s*(?:[-–]\s*)?[A-ZÀÊÉ\[(])',s) if '-' not in n else re.search(rf'\bArt\.\s*{n}\.',s)
         assert m,(cod,n)
-        r=s[m.start():]; e=re.search(r'(?<!nos )(?<!dos )(?<!do )(?<!no )(?<!\()\bArt\.?\s*\d+(?:-[A-Z])?\s*[ºo°.]?\s*[-–.]?\s+(?=[A-ZÊÉ(\[])',r[8:]); r=r[:8+e.start()] if e else r[:3000]
+        r=s[m.start():]; e=re.search(r'(?<!nos )(?<!dos )(?<!do )(?<!no )(?<!\()\bArt\.?\s*\d+(?:-[A-Z])?\s*[ºo°.]?\s*[-–.]?\s*(?=[A-ZÊÉ(\[])',r[8:]); r=r[:8+e.start()] if e else r[:3000]
         r=re.split(r' (?:TÍTULO|CAPÍTULO|#+) ',r)[0]; r=re.sub(r'(?:\s*(?:>|\*\*[^*]+\*\*))+\s*$','',r) # citacao e rubrica do titulo seguinte
-        r=re.sub(r'\[\((?:Vide|Vig|Pro).*?\)\]','',r); r=re.sub(r'\[Promulgação partes vetadas\]','',r)
+        r=re.sub(r'\[\((?:Vide|Vig|Pro).*?\)\]','',r); r=re.sub(r'\[(?:Promulgação partes vetadas|Visualizar dispositivos do STF|Vigência)\]','',r); r=re.sub(r'\s+Seção [IVX]+ [A-ZÀ-Ý ,]{4,}$','',r.rstrip())
         r=re.sub(r'\[\((Inclu|Reda|Renum)[^)]*?(Lei|Emenda Constitucional) nº ([\d.]+),? de ([^)]*?(\d{4}))\)\]',r'{\2 \3/\5}',r)
         r=re.sub(r'(§\s?\d+)\s*\*{0,2}\s*[º°]\*{0,2}\s*[-–]\s*',r'\1º ',r); r=re.sub(r'Parágrafo único\s*[-–]\s*','Parágrafo único. ',r); r=re.sub(r'\*\*caput\*\*','caput',r); r=re.sub(r'\s*\*\*[^*]+\*\*\s*',' ',r).replace('_','')
-        r=re.sub(r'\[([^\]]*)\]',r'\1',r); r=re.sub(r'(?<= )3º (?=São ded)','§ 3º ',r); r=re.sub(r'^Art\.?\s*','Art. ',r)
+        r=re.sub(r'\[([^\]]*)\]',r'\1',r); r=re.sub(r'(?<= )3º (?=São ded)','§ 3º ',r); r=re.sub(r'^Art\.?\s*','Art. ',r); r=re.sub(r'^(Art\. \d+(?:[ºo°]|\.))(?=[A-ZÀ-Ý])',r'\1 ',r).replace('~~~~','')
         r=re.sub(r'(\{[^}]+\})(?:\s*\1)+',r'\1',r) # a rubrica removida deixava a mesma nota de redacao repetida
         for a,b in ORT.items(): r=re.sub(rf'\b{a}\b',b,r)
-        r=re.sub(r'\s+(?=§\s?\d+[º°o]\s(?=[A-ZÊ])|Parágrafo único\. |[a-i]\) |[IVX]+ [-–—] )','\n',r).strip()
+        r=re.sub(r'(§\s?\d+)o(?=\s)',r'\1º',r); r=re.sub(r'\b(Lei|Lei Complementar|Decreto-Lei|Decreto) no(?= \d)',r'\1 nº',r)
+        r=re.sub(r'\s+(?=§\s?\d+[º°]\s(?=[A-ZÀ-Ý(])|Parágrafo único\. |[a-i]\) |[IVX]+ [-–—] )','\n',r).strip()
         ps=r.split('\n'); h+=f'<div class="art"><p>'+re.sub(r'^(Art\. [\dA-Z-]+[º°]?\.?)',r'<b class="an">\1</b>',hl(html.escape(ps[0],False)).replace('<b class="l">Art.','Art.') if 0 else fx(ps[0],0).replace('Art. '+n,f'<b class="an">Art. {n}</b>',1) )+'</p>'
         for p in ps[1:]:
             k='al' if re.match(r'[a-i]\)|[IVX]+ ',p) else 'pg'; h+=f'<p class="{k}">{fx(p,lei=True)}</p>'
@@ -59,7 +60,7 @@ def flush_q():
     qs=state['qs']; state['qs']=[]
     if not qs: return
     c=state['cap']; close()
-    H.append(f'<h2 id="q{c}">Questões do capítulo {c}</h2><div class="bx green"><div class="t"><i>💡</i>Como resolver</div><p>Resolva <b>sem consultar</b>. Toque na alternativa inteira: o PDF diz na hora se você acertou. Depois anote sua certeza: <b>C</b> (sabia), <b>D</b> (dúvida) ou <b>X</b> (chutei).</p><p>As de prova vêm primeiro. Toda questão <b>autoral</b> está identificada.</p></div>'); toc.append((2,f'Questões do capítulo {c}',f'q{c}'))
+    H.append(f'<h2 id="q{c}">Questões do capítulo {c}</h2><div class="bx green"><div class="t"><i>💡</i>Como resolver</div><p>Resolva <b>sem consultar</b>. Toque na alternativa inteira: o PDF diz na hora se você acertou. Depois anote sua certeza: <b>C</b> (sabia), <b>D</b> (dúvida) ou <b>X</b> (chutei).</p><p>'+('As de prova vêm primeiro. ' if any(q['tag'].startswith('PROVA') for q in qs) else 'Aqui todas são autorais. ')+'Toda questão <b>autoral</b> está identificada.</p></div>'); toc.append((2,f'Questões do capítulo {c}',f'q{c}'))
     qs.sort(key=lambda q:not q['tag'].startswith('PROVA'))
     TQ.extend(qs)
     for i,q in enumerate(qs,1):
