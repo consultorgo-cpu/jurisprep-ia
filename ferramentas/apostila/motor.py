@@ -30,8 +30,8 @@ def lei(cod,arts):
     for n in arts.split():
         m=re.search(rf'\bArt\.?\s*{n}(?:[ºo°]|\.|(?=[\s-]))(?!-[A-Z]\b)(?=\.?\s*(?:[-–]\s*)?[A-ZÊÉ\[(])',s) if '-' not in n else re.search(rf'\bArt\.\s*{n}\.',s)
         assert m,(cod,n)
-        r=s[m.start():]; e=re.search(r'(?<!nos )(?<!dos )(?<!do )(?<!no )(?<!\()\bArt\.?\s*\d+(?:-[A-Z])?\s*[ºo°.]?\s*[-–.]?\s+(?=[A-ZÊÉ(])',r[8:]); r=r[:8+e.start()] if e else r[:3000]
-        r=re.split(r' (?:TÍTULO|CAPÍTULO|#+) ',r)[0]
+        r=s[m.start():]; e=re.search(r'(?<!nos )(?<!dos )(?<!do )(?<!no )(?<!\()\bArt\.?\s*\d+(?:-[A-Z])?\s*[ºo°.]?\s*[-–.]?\s+(?=[A-ZÊÉ(\[])',r[8:]); r=r[:8+e.start()] if e else r[:3000]
+        r=re.split(r' (?:TÍTULO|CAPÍTULO|#+) ',r)[0]; r=re.sub(r'(?:\s*(?:>|\*\*[^*]+\*\*))+\s*$','',r) # citacao e rubrica do titulo seguinte
         r=re.sub(r'\[\((?:Vide|Vig|Pro).*?\)\]','',r); r=re.sub(r'\[Promulgação partes vetadas\]','',r)
         r=re.sub(r'\[\((Inclu|Reda|Renum)[^)]*?(Lei|Emenda Constitucional) nº ([\d.]+),? de ([^)]*?(\d{4}))\)\]',r'{\2 \3/\5}',r)
         r=re.sub(r'(§\s?\d+)\s*\*{0,2}\s*[º°]\*{0,2}\s*[-–]\s*',r'\1º ',r); r=re.sub(r'Parágrafo único\s*[-–]\s*','Parágrafo único. ',r); r=re.sub(r'\*\*caput\*\*','caput',r); r=re.sub(r'\s*\*\*[^*]+\*\*\s*',' ',r).replace('_','')
