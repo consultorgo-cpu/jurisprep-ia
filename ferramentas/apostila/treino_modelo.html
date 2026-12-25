@@ -16,14 +16,14 @@ const $=s=>document.querySelector(s),M=$('#m'),DIA=864e5,INT=[0,1,3,7,15,30];
 let mem={};const load=()=>{try{mem=JSON.parse(localStorage.getItem('pmgo_s03')||'{}')}catch(e){}mem.q=mem.q||{};mem.f=mem.f||{}},save=()=>{try{localStorage.setItem('pmgo_s03',JSON.stringify(mem))}catch(e){}};load();
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const metas=[...new Map(QS.map(q=>[q.m,q.mt])).entries()];let tick;
-const pend=()=>QS.filter(q=>mem.q[q.id]&&!mem.q[q.id].ok),venc=m=>FC.filter(c=>(!m||c.m==m)&&(!mem.f[c.id]||mem.f[c.id].d<=Date.now()));
+const pend=()=>QS.filter(q=>mem.q[q.id]&&(!mem.q[q.id].ok||mem.q[q.id].x)),venc=m=>FC.filter(c=>(!m||c.m==m)&&(!mem.f[c.id]||mem.f[c.id].d<=Date.now()));
 function inicio(){clearInterval(tick);const v=Object.values(mem.q),ac=v.filter(x=>x.ok).length;
 M.innerHTML=`<h1>O que vamos treinar agora?</h1><div class="card"><p><b>Seu placar:</b> ${v.length?`${ac} de ${v.length} questões = ${Math.round(100*ac/v.length)}%`:'ainda sem respostas'}</p><p class="mini">Conta a última resposta de cada questão. ${QS.length} questões e ${FC.length} cartões disponíveis.</p></div>
 <label for="mt">Meta</label><select id="mt"><option value="">Todas misturadas</option>${metas.map(([a,b])=>`<option value="${a}">Meta ${a} · ${b}</option>`).join('')}</select>
 <label for="bc">Estilo de banca</label><select id="bc"><option value="">Todos</option>${[...new Set(QS.map(q=>q.b))].map(b=>`<option value="${b}">${b=='PROVA'?'Só questões de prova':'Estilo '+b}</option>`).join('')}</select>
 <label for="n">Quantas questões</label><select id="n"><option>10</option><option>20</option><option>50</option><option value="999">Todas</option></select>
 <p id="av" role="alert"></p><button class="go" id="e">Estudar: comentário na hora</button><button class="sec" id="s">Simulado: com relógio e correção no fim</button>
-<button class="sec" id="er" ${pend().length?'':'disabled'}>Refazer meus erros (${pend().length})</button><button class="sec" id="fl">Flashcards para hoje (${venc().length})</button>`;
+<button class="sec" id="er" ${pend().length?'':'disabled'}>Refazer erros e chutes (${pend().length})</button><button class="sec" id="fl">Flashcards para hoje (${venc().length})</button>`;
 const sel=()=>mix(QS.filter(q=>(!$('#mt').value||q.m==$('#mt').value)&&(!$('#bc').value||q.b==$('#bc').value))).slice(0,+$('#n').value);
 const ir=(l,s)=>l.length?rodar(l,s):($('#av').textContent='Não há questões com esse filtro. Escolha outro.');
 $('#e').onclick=()=>ir(sel(),0);$('#s').onclick=()=>ir(sel(),1);$('#er').onclick=()=>ir(mix(pend()),0);$('#fl').onclick=()=>cartoes(mix(venc($('#mt').value)).slice(0,20));scrollTo(0,0)}
@@ -36,7 +36,7 @@ if(sim)tick=setInterval(()=>{const f=lim-(Date.now()-t0);if(f<=0)return fim();co
 const mostra=()=>{if(i>=l.length)return fim();const q=l[i];M.innerHTML=`<div class="bar"><i style="width:${100*i/l.length}%"></i></div><p class="mini">Questão ${i+1} de ${l.length}${sim?' · <span id="rel"></span>':''}<br>${sim?'':q.tag}</p><h1>${sim?'':q.t}</h1>${q.s.map(x=>`<p>${x}</p>`).join('')}<div id="o">${Object.entries(q.o).map(([k,v])=>`<button data-k="${k}">${q.ce?`<b>${v}</b>`:`<b>${k})</b> ${v}`}</button>`).join('')}</div><div id="r"></div>`;scrollTo(0,0);
 M.querySelectorAll('#o button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,ok=k==q.g;R.push({q,l:k,ok});mem.q[q.id]={ok,d:Date.now()};save();if(sim){i++;return mostra()}
 M.querySelectorAll('#o button').forEach(x=>{x.disabled=true;if(x.dataset.k==q.g)x.classList.add('ok');else if(x==b)x.classList.add('er')});
-$('#r').innerHTML=`<div class="card ${ok?'ok':'er'}"><p class="big">${ok?'✔ Você acertou':'✘ Você errou'}</p>${com(q)}</div><button class="go" id="p">Próxima</button>`;$('#p').onclick=()=>{i++;mostra()};$('#p').focus({preventScroll:true});$('#r').scrollIntoView({block:'start'})})};mostra()}
+$('#r').innerHTML=`<div class="card ${ok?'ok':'er'}"><p class="big">${ok?'✔ Você acertou':'✘ Você errou'}</p>${com(q)}</div>${ok?'<button class="sec" id="cx">Acertei no chute: quero rever depois</button>':''}<button class="go" id="p">Próxima</button>`;if(ok)$('#cx').onclick=()=>{mem.q[q.id].x=1;save();$('#cx').textContent='Marcada para rever';$('#cx').disabled=true};$('#p').onclick=()=>{i++;mostra()};$('#p').focus({preventScroll:true});$('#r').scrollIntoView({block:'start'})})};mostra()}
 function cartoes(l){let i=0;const v=()=>{if(i>=l.length){M.innerHTML=`<h1>${l.length?'Cartões de hoje concluídos':'Nenhum cartão vence hoje'}</h1><p>O que você errou volta hoje. O que acertou volta em 1, 3, 7, 15 ou 30 dias.</p><button class="go" id="z">Voltar ao início</button>`;$('#z').onclick=inicio;return}
 const c=l[i],b=(mem.f[c.id]||{b:0}).b;M.innerHTML=`<p class="mini">Cartão ${i+1} de ${l.length} · Meta ${c.m} · ${c.c}</p><div class="card"><p class="big">${c.p}</p></div><button class="go" id="v">Ver resposta</button><div id="r"></div>`;
 $('#v').onclick=()=>{$('#v').remove();$('#r').innerHTML=`<div class="card ok"><p>${c.v}</p></div><div class="two"><button class="sec" id="n">Errei</button><button class="sec" id="s">Acertei</button></div>`;

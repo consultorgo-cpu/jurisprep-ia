@@ -12,7 +12,7 @@ if not d.get_toc(): ruim=1; print('ERRO sem marcadores laterais')
 j=os.path.join(tempfile.mkdtemp(),'w.json'); json.dump(W,open(j,'w'))
 js='''const W=require(process.argv[1]);const F={};for(const[n]of W)F[n]={value:""};const N=Object.keys(F);
 const ctx={numFields:N.length,getNthFieldName:i=>N[i],getField:n=>{if(!F[n])throw Error("campo "+n);return F[n]}};let ok={},tot={};
-for(const[n,s]of W){if(!s||n=="b_calc")continue;new Function(s).call(ctx);const k=n.replace(/^b_/,"").replace(/_[^_]+$/,"");tot[k]=1;if(F["r_"+k].value.includes("ACERTOU"))ok[k]=(ok[k]||0)+1}
+for(const[n,s]of W){if(!s||!/^b_C\\d\\d_/.test(n))continue;new Function(s).call(ctx);const k=n.replace(/^b_/,"").replace(/_[^_]+$/,"");tot[k]=1;if(F["r_"+k].value.includes("ACERTOU"))ok[k]=(ok[k]||0)+1}
 const a=Object.keys(tot).length,b=Object.values(ok).filter(x=>x==1).length;console.log("questoes",a,"com exatamente 1 certa",b);process.exit(a==b?0:1)'''
 r=subprocess.run(['node','-e',js,j],capture_output=True,text=True); print(r.stdout,r.stderr)
 if len(sys.argv)>2:

@@ -46,6 +46,29 @@ async function roda(b, w, h, n) {
   await p.locator('.ach button').last().click();
   A(await p.locator('main').isVisible());
   await p.click('#hm');
+  // caderno de erros, filtro, certeza, cartao e lista marcavel
+  A(await p.locator('[data-e]').count() > 20, 'caderno de erros vazio');
+  await p.locator('[data-e]').first().click();
+  A(await p.evaluate(() => {
+    const q = $('main .q'), k = q.id.slice(1), f = $('.flt');
+    $('.cz [data-v=X]', q).click(); $('[data-v=x]', f).click();
+    const um = $$('main .q').filter(x => x.id.slice(1, 4) == k.slice(0, 3) && !x.hidden).length;
+    $('[data-v=t]', f).click(); $('.fcs>div').click(); $('.fcs>div .cz [data-v="1"]').click();
+    const c = $('.ckb'); if (c) c.click();
+    return um == 1 && S.d[k] == 'X' && S.k[0] === 1 && (!c || S.c[0] == 1);
+  }), 'recursos novos falharam');
+  await p.waitForTimeout(500);
+  await p.click('#hm');
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#gu')]);
+  const cp = pasta + '/copia_' + n + '.json';
+  await dl.saveAs(cp);
+  const p2 = await (await b.newContext({ viewport: { width: w, height: h } })).newPage(); // outro aparelho
+  p2.on('dialog', d => d.accept());
+  await p2.goto('file://' + arq);
+  await p2.setInputFiles('#fi', cp);
+  await p2.waitForFunction(() => $('#ms').textContent == 'Progresso recuperado.');
+  A.equal(await p2.innerText('.hero'), await p.innerText('.hero'), 'copia nao devolveu o progresso');
+  await p2.close();
   // memoria
   await p.reload();
   const t = await p.innerText('.hero');

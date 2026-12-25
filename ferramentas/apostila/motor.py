@@ -65,22 +65,24 @@ def flush_q():
     qs.sort(key=lambda q:not q['tag'].startswith('PROVA'))
     TQ.extend(qs)
     for i,q in enumerate(qs,1):
-        q['n']=f'C{c:02d}-{i:02d}'; k=q['n'].replace('-','_'); ce=not q['op']
+        q['n']=f'C{c:02d}-{i:02d}'; q['aula']=state['tit']; k=q['n'].replace('-','_'); ce=not q['op']
         ls=['C','E'] if ce else list(q['op'])
-        H.append(f'''<div class="q" id="p{k}"><div class="qm"><b>{q['n']}</b> {html.escape(q['tag'])}</div><div class="qc">{html.escape(M['mat'])} › {html.escape(q['ass'])} · <span>{q['cat']}</span></div><p class="qt">{fx(q['tit'],0)}</p>'''+''.join(f'<p>{fx(x,0)}</p>' for x in q['stem'].split(' // '))+('<div class="ce">' if ce else '')+''.join(f'<a class="op" href="https://mk.x/{k}/{l}/{q["ans"]}"><b>{l}</b><span>{dict(C="Certo",E="Errado")[l] if ce else fx(q["op"][l],0)}</span></a>' for l in ls)+('</div>' if ce else '')+f'''<div class="rs"><a class="res" href="https://rs.x/{k}">&nbsp;</a><span class="ct2">Certeza: C · D · X</span><a class="v" href="#g{k}">Ver comentário ›</a></div></div>''')
+        H.append(f'''<div class="q" id="p{k}"><div class="qm"><b>{q['n']}</b> {html.escape(q['tag'])}</div><div class="qc">{html.escape(M['mat'])} › {html.escape(q['aula'])} › <b>{html.escape(q['ass'])}</b> · <span>{q['cat']}</span></div><p class="qt">{fx(q['tit'],0)}</p>'''+''.join(f'<p>{fx(x,0)}</p>' for x in q['stem'].split(' // '))+('<div class="ce">' if ce else '')+''.join(f'<a class="op" href="https://mk.x/{k}/{l}/{q["ans"]}"><b>{l}</b><span>{dict(C="Certo",E="Errado")[l] if ce else fx(q["op"][l],0)}</span></a>' for l in ls)+('</div>' if ce else '')+f'''<div class="rs"><a class="res" href="https://rs.x/{k}">&nbsp;</a><span class="ct2">Certeza: C · D · X</span><a class="v" href="#g{k}">Ver comentário ›</a></div></div>''')
     H.append(f'<h2 id="g{c}" class="nova">Gabarito e comentários do capítulo {c}</h2><div class="gr"><div class="t"><i>🔑</i>Gabarito rápido</div>'); toc.append((2,f'Gabarito e comentários do capítulo {c}',f'g{c}'))
     for q in qs:
         k=q['n'].replace('-','_'); w={'C':'CERTO','E':'ERRADO'}[q['ans']] if not q['op'] else q['ans']; q['w']=w
         H.append(f'''<a class="{'e' if w=='ERRADO' else ''}" href="#g{k}"><b>{q['n']}</b> {w}</a> ''')
     H.append('</div>')
+    H.append(f'<div class="pl"><a href="https://pl.x/c{c:02d}">PLACAR DESTE CAPÍTULO</a><a class="res" href="https://rs.x/CAP{c:02d}">&nbsp;</a></div>')
     for q in qs:
         k=q['n'].replace('-','_'); w=q['w']; e=w=='ERRADO'; ce=not q['op']
-        H.append(f'''<div class="g {'ge' if e else ''}" id="g{k}"><div class="qm"><b>{q['n']}</b> · Gabarito: <em>{w}</em> {html.escape(q['tag'])}</div><p class="s">{'Por que o item está '+w.lower() if ce else 'Por que a alternativa '+w+' está certa'}</p>'''+''.join(f'<p>{fx(x)}</p>' for x in q['f']))
+        cu=' cu' if sum(map(len,q['f']+list(q['alt'].values())+[str(q.get(x) or '') for x in 'bxvpdrm']))<1100 else ''
+        H.append(f'''<div class="g{' ge' if e else ''}{cu}" id="g{k}"><div class="qm"><b>{q['n']}</b> · Gabarito: <em>{w}</em> {html.escape(q['tag'])}</div><p class="s">{'Por que o item está '+w.lower() if ce else 'Por que a alternativa '+w+' está certa'}</p>'''+''.join(f'<p>{fx(x)}</p>' for x in q['f']))
         for key,rot in (('b','Base'),('x','Exemplo'),('v','Como o item ficaria certo')):
             if q.get(key): H.append(f'<p><b>{rot}:</b> {fx(q[key])}</p>')
         if q['alt']: H.append('<p class="s">Por que as outras estão erradas</p>'+''.join(f'<p class="ae"><b class="r">{l} — Errada.</b> {fx(t)}</p>' for l,t in q['alt'].items() if l!=q['ans']))
         for key,rot in (('p','O pega'),('d','A palavra decisiva'),('r','Como não errar mais'),('m','E se a banca mudar o caso?')):
-            if q.get(key): H.append(f'<p class="s">{rot}</p><p>{fx(q[key])}</p>')
+            if q.get(key): H.append(f'<p><b class="s">{rot}{"" if rot[-1]=="?" else ":"}</b> {fx(q[key])}</p>')
         H.append(f'<div class="vq"><a href="#p{k}">‹ Voltar à questão</a></div></div>')
 i=0;FC=[];TQ=[]
 while i<len(L):
@@ -89,7 +91,7 @@ while i<len(L):
     if s.startswith('//'): continue
     m=re.match(r'\[(\w+)\]\s*(.*)',s)
     if s.startswith('@cap'):
-        close(); flush_q(); t,sub=[x.strip() for x in s[4:].split('|')]; state['cap']+=1; c=state['cap']; toc.append((1,f'CAPÍTULO {c} · {t}',f'c{c}'))
+        close(); flush_q(); t,sub=[x.strip() for x in s[4:].split('|')]; state['cap']+=1; c=state['cap']; state['tit']=t; toc.append((1,f'CAPÍTULO {c} · {t}',f'c{c}'))
         H.append(f'<div class="cap" id="c{c}"><div class="ct">CAPÍTULO {c}</div><h1>{t}</h1><p>{sub}</p></div>')
     elif s=='@fimq': close(); flush_q()
     elif s.startswith('# '):
@@ -114,7 +116,7 @@ while i<len(L):
         H.append('<div class="fcs">'+''.join(f'<div id="ff{k}"><small>{c} · {k:02d}</small><p>{fx(f,0)}</p><a href="#fv{k}">Ver resposta ›</a></div>' for k,(c,f,v) in enumerate(FC,1))+'</div>')
     elif s=='@versos': H.append('<table class="vs"><thead><tr><th>Cartão</th><th>Resposta</th></tr></thead><tbody>'+''.join(f'<tr id="fv{k}"><td><a href="#ff{k}">{k:02d} ‹</a></td><td>{fx(v)}</td></tr>' for k,(c,f,v) in enumerate(FC,1))+'</tbody></table>')
     elif s.startswith('@linhas'): H.append(f'<div class="fo d{s.split()[1]}">'+''.join(f'<div>{k:02d}</div>' for k in range(1,int(s.split()[1])+1))+'</div>')
-    elif s=='@placar': H.append('<div class="pl"><a href="https://pl.x/calc">CALCULAR MEU PLACAR</a><a class="res" href="https://rs.x/PLACAR">&nbsp;</a></div>')
+    elif s=='@placar': H.append('<div class="pl"><a href="https://pl.x/calc">CALCULAR MEU PLACAR</a><a class="res" href="https://rs.x/PLACAR">&nbsp;</a><a class="lp" href="https://pl.x/limpa">LIMPAR RESPOSTAS</a></div>')
     elif s=='@pag': close(); H.append('<div class="pb"></div>')
     elif s.startswith('<'): shut(); H.append(s)
     elif s.startswith('QX '):
@@ -143,8 +145,9 @@ CSS=open(AQ+'/estilo.css').read()
 itens=''.join(f'<li>{fx(x.strip(),0)}</li>' for x in M['itens'].split(';'))
 CAPA=f'''<section class="capa"><div class="cm"><div class="k1">MENTORIA MENTES SUPERIORES</div><div class="k2"><b>PMGO</b> SOLDADO E CADETE (CFO) · OBJETIVA, DISCURSIVA E REDAÇÃO</div><hr><div class="k3">POLÍCIA MILITAR DE GOIÁS · SEMANA {M['sem']}</div><div class="k4">META {M['meta']} — {M['mat'].upper()}</div><h1>{M['titulo'].upper()}</h1><p>{M['sub']}</p><ul>{itens}</ul><img src="logo.png"><div class="k5"><span>Material autoral · Professor Vanildo</span><span>Atualizado em {datetime.date.today():%d/%m/%Y}</span></div></div></section>'''
 def doc(pg):
+    n=iter(range(9999)); corpo=re.sub('☐',lambda _:f'<a class="ck" href="https://ck.x/{next(n)}">☐</a>',''.join(H)) # quadradinhos viram caixas de marcar
     t='<h2 class="sum">Sumário</h2><div class="toc">'+''.join(f'<a class="n{n}" href="#{a}"><span>{fx(x,0)}</span><i></i><b>{pg.get(a,"")}</b></a>' for n,x,a in toc)+'</div>'
-    return f'<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>{M["titulo"]} · PMGO Semana {M["sem"]} Meta {M["meta"]}</title><style>{CSS}</style>{CAPA}{t}{"".join(H)}</html>'
+    return f'<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>{M["titulo"]} · PMGO Semana {M["sem"]} Meta {M["meta"]}</title><style>{CSS}</style>{CAPA}{t}{corpo}</html>'
 def render(pg):
     open(D+'/_t.html','w',encoding='utf8').write(doc(pg)); subprocess.run(['node','-e',f"const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();const p=await b.newPage();await p.goto('file://{D}/_t.html');await p.pdf({{path:'{D}/_t.pdf',preferCSSPageSize:true,printBackground:true,outline:true,tagged:true}});await b.close()}})()"],check=True)
     d=fitz.open(D+'/_t.pdf'); return d,{k:v['page']+1 for k,v in d.resolve_names().items()}
@@ -170,28 +173,33 @@ for n,p in enumerate(d):
         g=(.35,.4,.5)
         p.insert_text((42,Hh-28),'Material autoral · Professor Vanildo · Mentoria Mentes Superiores · Preparação PMGO',fontsize=5.6,fontname='pr',color=g,fontfile=F+'Poppins-Regular.ttf')
         p.insert_text((42,Hh-20),'© 2026. Obra protegida pela Lei nº 9.610/1998. Uso pessoal do aluno; proibida a reprodução ou venda sem autorização do autor.',fontsize=5.6,fontname='pr',color=g,fontfile=F+'Poppins-Regular.ttf')
-        t=str(n+1); p.insert_text((W-42-f.text_length(t,9),Hh-24),t,fontsize=9,fontname='pb',fontfile=F+'Poppins-Bold.ttf',color=NAV)
+        u='‹ Sumário'; x0=W-42-f.text_length('PROFESSOR VANILDO',6.6)-24-f.text_length(u,6.6); p.insert_text((x0,21),u,fontsize=6.6,fontname='pb',fontfile=F+'Poppins-Bold.ttf',color=(.95,.87,.63)); p.insert_link(dict(kind=fitz.LINK_GOTO,page=1,to=fitz.Point(0,0),**{'from':fitz.Rect(x0-6,4,x0+f.text_length(u,6.6)+6,32)}))
+        t=f'{n+1} de {len(d)}'; p.insert_text((W-42-f.text_length(t,8),Hh-24),t,fontsize=8,fontname='pb',fontfile=F+'Poppins-Bold.ttf',color=NAV)
         p.draw_rect(p.rect,color=None,fill=CR,overlay=False)
     wd=[]
     for l in p.get_links():
         u=l.get('uri','') or ''
-        if re.match(r'https://(mk|rs|pl)\.x/',u): wd.append((u,l['from'])); p.delete_link(l)
+        if re.match(r'https://(mk|rs|pl|ck)\.x/',u): wd.append((u,l['from'])); p.delete_link(l)
     un={}
     for u,r in wd: un[u]=un[u]|r if u in un else r
     for u,r in un.items():
         if u in VI: continue
         VI.add(u)
         w=fitz.Widget(); w.rect=r; a=u.split('/')[3:]
-        if u.startswith('https://rs'):
-            w.field_type=fitz.PDF_WIDGET_TYPE_TEXT; w.field_name='r_'+a[0]; w.text_fontsize=9; w.field_flags=1; w.field_value=''; w.text_color=(.55,.27,.31); w.border_width=0
+        if u.startswith('https://ck'):
+            m=min(r.width,r.height,13)/2; cx,cy=(r.x0+r.x1)/2,(r.y0+r.y1)/2; w.rect=fitz.Rect(cx-m,cy-m,cx+m,cy+m); w.field_type=fitz.PDF_WIDGET_TYPE_CHECKBOX; w.field_name='k_'+a[0]; w.field_label='Marcar'; w.field_value=False; w.border_width=0; w.text_color=NAV
+        elif u.startswith('https://rs'):
+            w.field_type=fitz.PDF_WIDGET_TYPE_TEXT; w.field_name='r_'+a[0]; w.field_label='Resultado '+a[0].replace('_','-'); w.text_fontsize=9; w.field_flags=1; w.field_value=''; w.text_color=(.55,.27,.31); w.border_width=0
         else:
             w.field_type=fitz.PDF_WIDGET_TYPE_BUTTON; w.field_flags=65536; w.border_width=0; w.button_caption=''
-            if a[0]=='calc': w.field_name='b_calc'; w.script='var t=0,c=0;for(var i=0;i<this.numFields;i++){var n=this.getNthFieldName(i);if(n.substr(0,2)=="r_"&&n!="r_PLACAR"){var v=String(this.getField(n).value);if(v){t++;if(v.indexOf("ACERTOU")>=0)c++;}}}this.getField("r_PLACAR").value=t?(c+" de "+t+" respondidas = "+Math.round(c*100/t)+"%"):"Responda alguma questao antes.";'
+            if a[0]=='limpa': w.field_name='b_limpa'; w.field_label='Limpar respostas'; w.script='if(app.alert("Apagar todas as respostas deste PDF?",2,2)==4){for(var i=0;i<this.numFields;i++){var n=this.getNthFieldName(i);if(n.substr(0,2)=="r_")this.getField(n).value="";}}'
+            elif a[0]=='calc' or a[0][0]=='c': cp='' if a[0]=='calc' else 'C'+a[0][1:]+'_'; dst='r_PLACAR' if not cp else 'r_CAP'+a[0][1:]; w.field_name='b_calc' if not cp else 'b_cap'+a[0][1:]; w.field_label='Calcular placar'; w.script='var t=0,c=0;for(var i=0;i<this.numFields;i++){var n=this.getNthFieldName(i);if(n.indexOf("r_%s")==0&&/^r_C\\d\\d_/.test(n)){var v=String(this.getField(n).value);if(v){t++;if(v.indexOf("ACERTOU")>=0)c++;}}}this.getField("%s").value=t?(c+" de "+t+" respondidas = "+Math.round(c*100/t)+"%%"):"Responda alguma questao antes.";'%(cp,dst)
             else:
                 k,l,g_=a; ok=l==g_; nome={'C':'CERTO','E':'ERRADO'}.get(g_,g_) if not any(('/'+k+'/A/') in x[0] for x in wd) else g_
-                w.field_name=f'b_{k}_{l}'; w.script=f'var f=this.getField("r_{k}");f.value="{"VOC\\u00ca ACERTOU! A resposta" if ok else "VOC\\u00ca ERROU. A resposta correta"} \\u00e9 {nome}.";f.textColor={"[\"RGB\",0.18,0.42,0.3]" if ok else "[\"RGB\",0.56,0.27,0.31]"};'; nq+=1
+                w.field_name=f'b_{k}_{l}'; w.field_label=f'Questão {k.replace("_","-")}, marcar {l}'; w.script=f'var f=this.getField("r_{k}");f.value="{"VOC\\u00ca ACERTOU! A resposta" if ok else "VOC\\u00ca ERROU. A resposta correta"} \\u00e9 {nome}.";f.textColor={"[\"RGB\",0.18,0.42,0.3]" if ok else "[\"RGB\",0.56,0.27,0.31]"};'; nq+=1
         p.add_widget(w)
-d.set_metadata({'title':f"PMGO · Semana {M['sem']} · Meta {M['meta']} · {M['titulo']}",'author':'Professor Vanildo · Mentoria Mentes Superiores'})
+d.set_metadata({'title':f"PMGO · Semana {M['sem']} · Meta {M['meta']} · {M['titulo']}",'author':'Professor Vanildo · Mentoria Mentes Superiores','subject':M['mat'],'keywords':f"PMGO, Soldado, CFO, {M['mat']}, {M['titulo']}"})
+d.set_pagemode('UseOutlines'); d.set_language('pt-BR'); d.xref_set_key(d.pdf_catalog(),'ViewerPreferences','<</DisplayDocTitle true>>')
 d.subset_fonts(); d.save(out,garbage=4,deflate=True,deflate_fonts=True,use_objstms=1)
 import leitor; leitor.grava(D,M,CAPA,H,toc,fx)
 print(out,len(d),'pgs',nq,'botoes',round(os.path.getsize(out)/1e6,2),'MB')
