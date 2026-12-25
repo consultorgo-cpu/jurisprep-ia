@@ -10,7 +10,7 @@ M={}
 while L and L[0].startswith('%'):
     k,v=L.pop(0)[1:].split('=',1); M[k.strip()]=v.strip()
 # ---------- texto
-REF=r'''(?:(?:CPPM|CPM|CPP|CP|CF/88|CF)[,]\s)?\b[Aa]rts?\.\s\d+[º°]?(?:-[A-Z])?(?:(?:,\s|\se\s|\sa\s)(?:§§?\s?\d+[º°]?(?:-[A-Z])?|[IVXL]+\b|parágrafo único|caput|alíneas?\s"[a-z]"|"[a-z]"|\d+[º°]?(?:-[A-Z])?(?!\s*(?:dias|horas|anos|meses|h\b))(?![\d/.])))*|§§?\s?\d+[º°]?|\bLei\s(?:nº\s)?[\d.]+/\d{4}|\bSúmula(?:\sVinculante)?\s\d+|\bSV\s\d+|\bTema\s\d+|\b(?:ADI|ADPF|HC|RHC|RE)\s[\d.]+(?:/[A-Z]{2})?|\bEC\s\d+/\d{4}'''
+REF=r'''(?:(?:CPPM|CPM|CPP|CP|CF/88|CF)[,]\s)?\b[Aa]rts?\.\s\d+[º°]?(?:-[A-Z])?(?:(?:,\s|\se\s|\sa\s)(?:§§?\s?\d+[º°]?(?:-[A-Z])?|[IVXL]+\b|parágrafo único|caput|alíneas?\s"[a-z]"|"[a-z]"|\d+[º°]?(?:-[A-Z])?(?!\s*(?:dias|horas|anos|meses|h\b))(?![\d/.])))*|§§?\s?\d+[º°]?|\bLei\s(?:nº\s)?[\d.]+/\d{4}|\bSúmula(?:\sVinculante)?\s\d+|\bSV\s\d+|\bTema\s\d+(?:\.\d{3})?|\b(?:ADI|ADPF|HC|RHC|RE)\s[\d.]+(?:/[A-Z]{2})?|\bEC\s\d+/\d{4}'''
 RED=r'\b(?:[Nn]ão|NÃO|[Nn]unca|NUNCA|[Nn]enhuma?|[Ss]alvo|[Ee]xceto|[Ss]omente|[Aa]penas|[Ss]empre|[Jj]amais|[Vv]edad[oa]s?|[Pp]roibid[oa]s?|[Pp]roíbe|[Ee]rrad[oa]s?|ERRADO|[Ii]mprorrogáve(?:l|is))\b'
 NUM=r'\b(?:\d+|vinte|trinta|quarenta|cinco|quinze|três|quatro|quarenta e oito|48 \(quarenta e oito\))\s(?:dias|horas|meses)(?:\sconsecutivas)?\b'
 PAT=re.compile(f'({REF})|({RED})|({NUM})')
@@ -39,7 +39,8 @@ def lei(cod,arts):
         r=re.sub(r'(\{[^}]+\})(?:\s*\1)+',r'\1',r) # a rubrica removida deixava a mesma nota de redacao repetida
         for a,b in ORT.items(): r=re.sub(rf'\b{a}\b',b,r)
         r=re.sub(r'(§\s?\d+)o(?=\s)',r'\1º',r); r=re.sub(r'\b(Lei|Lei Complementar|Decreto-Lei|Decreto) no(?= \d)',r'\1 nº',r)
-        r=re.sub(r'\s+(?=§\s?\d+[º°]\s(?=[A-ZÀ-Ý(])|Parágrafo único\. |[a-i]\) |[IVX]+ [-–—] )','\n',r).strip()
+        r=re.sub(r'\s+(?=§\s?\d+[º°]\s(?=[A-ZÀ-Ý(])|§\s?\d\d\.\s|Parágrafo único\. |[a-i]\) |[IVX]+ [-–—] )','\n',r).strip()
+        r=re.sub(r'(?:\s*>)+\s*$','',r); r=re.sub(r'\( (?=arts?\.)','(',r); r=re.sub(r'(§§ [^)]*? e \d+)o\b',r'\1º',r)
         ps=r.split('\n'); h+=f'<div class="art"><p>'+re.sub(r'^(Art\. [\dA-Z-]+[º°]?\.?)',r'<b class="an">\1</b>',hl(html.escape(ps[0],False)).replace('<b class="l">Art.','Art.') if 0 else fx(ps[0],0).replace('Art. '+n,f'<b class="an">Art. {n}</b>',1) )+'</p>'
         for p in ps[1:]:
             k='al' if re.match(r'[a-i]\)|[IVX]+ ',p) else 'pg'; h+=f'<p class="{k}">{fx(p,lei=True)}</p>'
@@ -100,7 +101,7 @@ while i<len(L):
     elif s.startswith('LEI '): 
         shut(); _,cod,ar=s.split(' ',2); H.append(lei(cod,ar))
     elif m and m[1] in BX: 
-        close(); ic,co=BX[m[1]]; H.append(f'<div class="bx {co}"><div class="t"><i>{ic}</i>{fx(m[2],0)}</div>'); state['box']=1
+        close(); ic,co=BX[m[1]]; H.append(f'<div class="bx {co}"><div class="t"><i>{ic}</i><span>{fx(m[2],0)}</span></div>'); state['box']=1
     elif s.startswith('|'):
         shut(); r=[s]
         while i<len(L) and L[i].startswith('|'): r.append(L[i]); i+=1
